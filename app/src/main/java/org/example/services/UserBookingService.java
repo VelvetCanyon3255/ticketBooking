@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.example.entities.Ticket;
 import org.example.entities.Train;
 import org.example.entities.User;
 import org.example.utils.UserServiceUtil;
@@ -69,6 +70,11 @@ public class UserBookingService {
         user.printTickets();
     }
 
+    public void setTickets(Ticket ticket) throws IOException{
+        user.getTicketsBooked().add(ticket);
+        saveUserListToFile();
+    }
+
     public Boolean cancelBooking(String ticketId){
 
 
@@ -98,7 +104,7 @@ public class UserBookingService {
         return train.getSeats();
     }
 
-    public Boolean bookSeats(Train selectdTrain, int row, int col){
+    public Boolean bookSeats(Train selectdTrain, int row, int col) throws IOException{
         try{
             TrainService trainService = new TrainService();
 
@@ -109,6 +115,7 @@ public class UserBookingService {
                     seats.get(row).add(col, 1);
                     selectdTrain.setSeats(seats);
                     trainService.addTrain(selectdTrain);
+                    saveUserListToFile();
                     return true;
                 }else{
                     System.out.println("Seat number is already booked...");

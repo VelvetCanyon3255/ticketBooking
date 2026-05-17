@@ -8,6 +8,7 @@ import org.example.services.TrainService;
 import org.example.services.UserBookingService;
 import org.example.utils.UserServiceUtil;
 
+import java.io.IOException;
 import java.util.*;
 
 public class App {
@@ -20,7 +21,7 @@ public class App {
             int option = 0;
 
         UserBookingService userBookingService;
-
+        User userToLogin = null;
 
         try{
             userBookingService = new UserBookingService();
@@ -67,7 +68,7 @@ public class App {
                         System.out.println("Enter password:");
                         String password1 = sc.next();
 
-                        User userToLogin = new User(username, password1, UserServiceUtil.hashPassword(password1),
+                        userToLogin = new User(username, password1, UserServiceUtil.hashPassword(password1),
                                 new ArrayList<>(), UUID.randomUUID().toString());
 
                         try{
@@ -103,7 +104,9 @@ public class App {
 
                             System.out.println("Select a train by choosing 1,2,3..");
                             trainSelectedForBooking = trains.get(sc.nextInt());
-                            //Ticket ticket= new Ticket(UUID.randomUUID().toString(),userToLogin.getUserId(), sourceStataion, destinationStataion,"MM DD YYY", trainSelectedForBooking  );
+                            Ticket ticket= new Ticket(UUID.randomUUID().toString(),userToLogin.getUserId(), sourceStataion, destinationStataion,"MM DD YYY", trainSelectedForBooking  );
+                            userBookingService.setTickets(ticket);
+
 
                         }catch (Exception e){
                             System.out.println("Error in searching trains");
@@ -126,14 +129,21 @@ public class App {
                         int column = sc.nextInt();
                         System.out.println("Booking your seat");
 
-                        boolean booked = userBookingService.bookSeats(trainSelectedForBooking, row, column);
-
-                        if(booked){
+                        try{
+                            boolean booked = userBookingService.bookSeats(trainSelectedForBooking, row, column);
+                            if(booked){
                             System.out.println("Seat booked successfully");
-                        }else{
-                            System.out.println("Seat unbooked successfully");
+                            }else{
+                                System.out.println("Seat unbooked successfully");
+                            }
+                            break;
+                        }catch(IOException e){
+                            System.out.println(e);
                         }
+                case 6: System.out.println("Enter train ID you want to cancel: ");
+                        userBookingService.cancelBooking(sc.next());
                         break;
+
                 default: break;
 
             }
